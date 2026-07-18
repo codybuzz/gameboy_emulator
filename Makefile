@@ -3,9 +3,9 @@ CXX = g++
 CXXFLAGS = -Wall -g
 
 TARGET = gameboy
-SOURCES = gameboy.cpp cpu.cpp
+SOURCES = gameboy.cpp cpu.cpp memory.cpp
 OBJECTS = $(SOURCES:.cpp=.o)
-HEADERS = cpu.hpp
+HEADERS = cpu.h memory.h
 
 all: $(TARGET)
 
