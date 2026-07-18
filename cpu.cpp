@@ -3,6 +3,31 @@
 #include <iostream>
 #include <iomanip>
 
+void Cpu::tick() {
+    // fetch
+    auto instruction = fetch_instruction_byte();
+
+    // decode/execute
+    decode_and_execute(instruction);
+
+}
+
+void Cpu::decode_and_execute(uint8_t instruction) {
+    switch (instruction) {
+        case 0x00:
+            // TODO
+            break;
+        default:
+            std::cout << "ERROR: Unknown Instruction" << std::endl;
+            exit(EXIT_FAILURE);
+            break;
+    }
+}
+
+uint8_t Cpu::fetch_instruction_byte() {
+    return _memory.read_byte(regs.PC++);
+}
+
 std::ostream& operator<<(std::ostream& os, const Registers& regs) {
     std::ios_base::fmtflags original_flags = os.flags();
 

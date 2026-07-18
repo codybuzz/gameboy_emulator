@@ -1,6 +1,7 @@
 #ifndef _CPU_H
 #define _CPU_H
 
+#include "memory.h"
 #include <cstdint>
 #include <iostream>
 
@@ -36,10 +37,14 @@ public:
     Registers regs;
 
     Cpu() = default;
+    void tick();
     friend std::ostream& operator<<(std::ostream& os, const Cpu& cpu);
 
 private:
+    Memory _memory;
 
+    void decode_and_execute(uint8_t instruction);
+    uint8_t fetch_instruction_byte();
 };
 
 #endif // _CPU_H
