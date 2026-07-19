@@ -2,7 +2,7 @@
 LOG_LEVEL ?= 0
 
 CXX = g++
-CXXFLAGS = -Wall -Wextra -g -DLOG_LEVEL=$(LOG_LEVEL)
+CXXFLAGS = -std=c++20 -Wall -Wextra -g -DLOG_LEVEL=$(LOG_LEVEL)
 
 TARGET = gameboy
 SOURCES = gameboy.cpp cpu.cpp memory.cpp
