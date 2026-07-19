@@ -5,9 +5,9 @@ CXX = g++
 CXXFLAGS = -std=c++20 -Wall -Wextra -g -DLOG_LEVEL=$(LOG_LEVEL)
 
 TARGET = gameboy
-SOURCES = gameboy.cpp cpu.cpp memory.cpp
+SOURCES = gameboy.cpp cpu.cpp memory.cpp registers.cpp
 OBJECTS = $(SOURCES:.cpp=.o)
-HEADERS = cpu.h logger.h memory.h
+HEADERS = cpu.h logger.h memory.h registers.h
 
 all: $(TARGET)
 

@@ -2,35 +2,9 @@
 #define _CPU_H
 
 #include "memory.h"
+#include "registers.h"
 #include <cstdint>
 #include <iostream>
-
-class Registers {
-public:
-    // byte aliases
-    uint8_t& A = _data[1];
-    uint8_t& F = _data[0];
-    uint8_t& B = _data[3];
-    uint8_t& C = _data[2];
-    uint8_t& D = _data[5];
-    uint8_t& E = _data[4];
-    uint8_t& H = _data[7];
-    uint8_t& L = _data[6];
-
-    // word aliases
-    uint16_t& AF = reinterpret_cast<uint16_t&>(_data[0]);
-    uint16_t& BC = reinterpret_cast<uint16_t&>(_data[2]);
-    uint16_t& DE = reinterpret_cast<uint16_t&>(_data[4]);
-    uint16_t& HL = reinterpret_cast<uint16_t&>(_data[6]);
-    uint16_t& SP = reinterpret_cast<uint16_t&>(_data[8]);
-    uint16_t& PC = reinterpret_cast<uint16_t&>(_data[10]);
-
-    Registers() = default;
-    friend std::ostream& operator<<(std::ostream& os, const Registers& regs);
-
-private:
-    uint8_t _data[12]{};
-};
 
 class Cpu {
 public:
@@ -44,8 +18,18 @@ private:
     Memory _memory;
     uint64_t _cycle; // m-cycles
 
-    void decode_and_execute(uint8_t instruction);
+    uint16_t fetch_instruction_word();
     uint8_t fetch_instruction_byte();
+    void dec_reg(uint8_t& reg);
+    void inc_reg(uint8_t& reg);
+    void inc_reg_pair(uint16_t& reg_pair);
+    void increment_cycle(uint64_t n_cycles = 1);
+    void load_byte(uint8_t& reg);
+    void load_word(uint16_t& reg_pair);
+
+    // at the end for readability
+    void execute_instruction(uint8_t instruction);
+    void execute_special_instruction(uint8_t instruction);
 };
 
 #endif // _CPU_H
