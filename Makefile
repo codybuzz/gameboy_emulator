@@ -1,11 +1,13 @@
 
+LOG_LEVEL ?= 0
+
 CXX = g++
-CXXFLAGS = -Wall -g
+CXXFLAGS = -Wall -Wextra -g -DLOG_LEVEL=$(LOG_LEVEL)
 
 TARGET = gameboy
 SOURCES = gameboy.cpp cpu.cpp memory.cpp
 OBJECTS = $(SOURCES:.cpp=.o)
-HEADERS = cpu.h memory.h
+HEADERS = cpu.h logger.h memory.h
 
 all: $(TARGET)
 
