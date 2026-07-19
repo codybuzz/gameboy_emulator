@@ -36,12 +36,13 @@ class Cpu {
 public:
     Registers regs;
 
-    Cpu() = default;
+    Cpu(Memory& memory);
     void tick();
     friend std::ostream& operator<<(std::ostream& os, const Cpu& cpu);
 
 private:
     Memory _memory;
+    uint64_t _cycle; // m-cycles
 
     void decode_and_execute(uint8_t instruction);
     uint8_t fetch_instruction_byte();

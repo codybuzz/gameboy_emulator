@@ -3,7 +3,8 @@
 #include <iostream>
 
 int main(int argc, char** argv) {
-    Cpu cpu;
+    Memory memory;
+    Cpu cpu(memory);
     std::cout << "CPU State:" << std::endl << cpu << std::endl;
     return 0;
 }

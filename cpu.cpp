@@ -1,7 +1,10 @@
 
 #include "cpu.h"
+#include "logger.h"
 #include <iostream>
 #include <iomanip>
+
+Cpu::Cpu(Memory& memory) : _memory(memory) {}
 
 void Cpu::tick() {
     // fetch
@@ -15,10 +18,11 @@ void Cpu::tick() {
 void Cpu::decode_and_execute(uint8_t instruction) {
     switch (instruction) {
         case 0x00:
-            // TODO
+            LOG_DEBUG("CPU", "NOP");
+            ++_cycle;
             break;
         default:
-            std::cout << "ERROR: Unknown Instruction" << std::endl;
+            LOG_ERROR("CPU", "Unknown Instruction: 0x{:02x}", instruction);
             exit(EXIT_FAILURE);
             break;
     }
