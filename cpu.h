@@ -38,6 +38,7 @@ private:
     void load_addr_to_reg(uint8_t& reg, uint16_t& addr);
     void load_byte_to_reg(uint8_t& reg);
     void load_reg_to_addr(uint16_t& addr, uint8_t& reg);
+    void load_reg_to_reg(uint8_t& dst, uint8_t& src);
     void load_word_to_reg_pair(uint16_t& reg_pair);
     void set_bit(uint8_t& reg, uint8_t idx, bool value);
     void set_flag_c(bool value);
