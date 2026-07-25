@@ -1,21 +1,15 @@
 
 LOG_LEVEL ?= 0
 
-CXX = g++
-CXXFLAGS = -std=c++20 -Wall -Wextra -g -DLOG_LEVEL=$(LOG_LEVEL)
+.PHONY: all configure build clean
 
-TARGET = gameboy
-SOURCES = gameboy.cpp cpu.cpp memory.cpp registers.cpp
-OBJECTS = $(SOURCES:.cpp=.o)
-HEADERS = cpu.h logger.h memory.h registers.h
+all: build
 
-all: $(TARGET)
+configure:
+	cmake -B build -DLOG_LEVEL=$(LOG_LEVEL)
 
-$(TARGET): $(OBJECTS)
-	$(CXX) $(CXXFLAGS) $(OBJECTS) -o $(TARGET)
-
-%.o: %.cpp $(HEADERS)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+build: configure
+	cmake --build build
 
 clean:
-	rm -f $(OBJECTS) $(TARGET)
+	rm -rf build
