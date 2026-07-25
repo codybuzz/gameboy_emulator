@@ -11,6 +11,12 @@ configure:
 build: configure
 	cmake --build build
 
+test: configure
+	cd build && ctest --output-on-failure
+
 clean:
 	rm -rf build
 	rm -rf bin
+
+rebuild: clean build
+retest: clean test
