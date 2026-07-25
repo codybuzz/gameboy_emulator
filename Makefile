@@ -1,17 +1,19 @@
 
 LOG_LEVEL ?= 0
+BUILD_TESTS ?= OFF
 
 .PHONY: all configure build clean
 
 all: build
 
 configure:
-	cmake -B build -DLOG_LEVEL=$(LOG_LEVEL)
+	cmake -B build -DLOG_LEVEL=$(LOG_LEVEL) -DBUILD_TESTS=$(BUILD_TESTS)
 
 build: configure
 	cmake --build build
 
-test: configure
+test: BUILD_TESTS = ON
+test: build
 	cd build && ctest --output-on-failure
 
 clean:
@@ -19,4 +21,3 @@ clean:
 	rm -rf bin
 
 rebuild: clean build
-retest: clean test
