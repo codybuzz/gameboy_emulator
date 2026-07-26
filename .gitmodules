@@ -1,0 +1,3 @@
+[submodule "tests/opcode_tests"]
+	path = tests/opcode_tests
+	url = https://github.com/SingleStepTests/sm83
