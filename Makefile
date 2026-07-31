@@ -12,8 +12,10 @@ configure:
 build: configure
 	cmake --build build
 
-test: BUILD_TESTS = ON
-test: build
+build-test: BUILD_TESTS = ON
+build-test: build
+
+run-test: build-test
 	cd build && ctest --output-on-failure
 
 clean:

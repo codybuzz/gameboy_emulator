@@ -1,10 +1,14 @@
 
 #include "cpu.h"
+#include <logger.h>
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
+#include <set>
 
 using json = nlohmann::json;
+
+constexpr const char* DEFAULT_OPCODE_DIR = "opcode_tests/v1";
 
 void _init_memory(const json& state_json, Memory& memory) {
     memory.reset();
@@ -28,7 +32,12 @@ void _init_cpu(const json& state_json, Cpu& cpu) {
     cpu.regs.L = state_json["l"];
 }
 
-bool run_test(const json& test_case, unsigned idx) {
+bool run_test(const json& test_case, unsigned idx, bool verbose = false) {
+
+    if (verbose) {
+        std::cout << "Running test " << idx << ":\n" << test_case.dump() << std::endl;
+    }
+
     bool test_passed = true;
 
     Memory memory;
@@ -45,15 +54,19 @@ bool run_test(const json& test_case, unsigned idx) {
 
     if (memory != expected_memory) {
         test_passed = false;
-        std::cout << "Memory Mismatch!" << std::endl;
+        if (verbose) {
+            std::cout << "Memory Mismatch!" << std::endl;
+        }
     }
 
     if (cpu.regs != expected_cpu.regs) {
         test_passed = false;
-        std::cout << "CPU Mismatch!\nTested:\n" << cpu << "\nExpected:\n" << expected_cpu << std::endl;
+        if (verbose) {
+            std::cout << "CPU Mismatch!\nTested:\n" << cpu << "\nExpected:\n" << expected_cpu << std::endl;
+        }
     }
 
-    if (!test_passed) {
+    if (!test_passed && verbose) {
         std::cout << "Test " << idx <<" Failed:\n" << test_case << std::endl << std::endl;
         std::cout << "-----------------------------------------------------" << std::endl;
     }
@@ -61,47 +74,121 @@ bool run_test(const json& test_case, unsigned idx) {
     return test_passed;
 }
 
-int main(int argc, char** argv) {
-    std::optional<int> test_idx_to_run = std::nullopt;
-    if (argc < 2) {
-        std::cerr << "Error: Please provide a test file.\n";
-        return 1;
-    } else if (argc > 2) {
+// Parses strings like "5", "1..10", or "1..10,20,35..40" into a set of indices.
+// Returns std::nullopt if parsing fails.
+std::optional<std::set<unsigned>> parse_test_indices(const std::string& spec) {
+    std::set<unsigned> indices;
+    std::stringstream ss(spec);
+    std::string token;
+
+    while (std::getline(ss, token, ',')) {
+        if (token.empty()) continue;
+        auto range_pos = token.find("..");
         try {
-            test_idx_to_run = std::stoi(argv[2]);
-        }
-        catch (const std::invalid_argument& e) {
-            std::cerr << "Invalid test idx: " << e.what() << "\n";
+            if (range_pos != std::string::npos) {
+                unsigned start = static_cast<unsigned>(std::stoul(token.substr(0, range_pos)));
+                unsigned end   = static_cast<unsigned>(std::stoul(token.substr(range_pos + 2)));
+                if (start > end) {
+                    std::cerr << "Invalid range (start > end): " << token << "\n";
+                    return std::nullopt;
+                }
+                for (unsigned i = start; i <= end; ++i) indices.insert(i);
+            } else {
+                indices.insert(static_cast<unsigned>(std::stoul(token)));
+            }
+        } catch (const std::exception&) {
+            std::cerr << "Invalid test index token: " << token << "\n";
+            return std::nullopt;
         }
     }
+    return indices;
+}
 
-    std::ifstream test_file(argv[1]);
+// Collects all .json test files in the default directory.
+std::vector<std::filesystem::path> get_default_test_files() {
+    std::vector<std::filesystem::path> files;
+    auto default_path = std::filesystem::path(__FILE__).parent_path() / DEFAULT_OPCODE_DIR;
+    if (!std::filesystem::exists(default_path) || !std::filesystem::is_directory(default_path)) {
+        std::cerr << "Error: Default test directory '" << default_path << "' not found.\n";
+        return files;
+    }
+    for (const auto& entry : std::filesystem::directory_iterator(default_path)) {
+        if (entry.is_regular_file() && entry.path().extension() == ".json") {
+            files.push_back(entry.path());
+        }
+    }
+    std::sort(files.begin(), files.end());
+    return files;
+}
+
+// Runs all requested tests in one file; returns {passed, total}.
+std::pair<unsigned, unsigned> run_tests_in_file(const std::filesystem::path& path,
+                                                const std::optional<std::set<unsigned>>& indices_to_run,
+                                                bool verbose =  false) {
+    std::ifstream test_file(path);
     if (!test_file.is_open()) {
-        std::cerr << "Error: Could not open the file " << argv[1] << "\n";
-        return 1;
+        std::cerr << "Error: Could not open the file " << path << "\n";
+        return {0, 0};
     }
 
     json tests;
     test_file >> tests;
-
-    unsigned test_idx = 0;
-    unsigned passed_tests = 0;
-    if (test_idx_to_run) {
-        auto test_case = tests[test_idx_to_run.value()];
-        passed_tests = static_cast<unsigned>(run_test(test_case, test_idx_to_run.value()));
-        test_idx = 1;
-    } else {
-        for (const auto& test_case : tests) {
-            if (run_test(test_case, test_idx)) {
-                ++passed_tests;
-            }
-            ++test_idx;
-        }
-    }
     test_file.close();
 
-    std::cout << "Test Finished for opcode file " << argv[1] << std::endl;
-    std::cout << "Results: " << passed_tests << "/" << test_idx << std::endl;
+    unsigned total = 0;
+    unsigned passed = 0;
 
-    return (passed_tests == test_idx) ? 0 : 1;
+    for (unsigned test_idx = 0; test_idx < tests.size(); ++test_idx) {
+        if (indices_to_run && !indices_to_run->count(test_idx)) {
+            continue; // not selected
+        }
+        ++total;
+        if (run_test(tests[test_idx], test_idx, verbose)) {
+            ++passed;
+        }
+    }
+
+    std::cout << "Test " << (passed == total ? "succeeded" : "failed") << " for opcode file " << path << "\n";
+    std::cout << "Results: " << passed << "/" << total << "\n";
+    return {passed, total};
+}
+
+int main(int argc, char** argv) {
+    std::optional<std::string> test_file_arg = std::nullopt;
+    std::optional<std::set<unsigned>> indices_to_run = std::nullopt;
+    bool verbose = false;
+
+    if (argc > 1) {
+        test_file_arg = argv[1];
+    }
+    if (argc > 2) {
+        indices_to_run = parse_test_indices(argv[2]);
+        if (!indices_to_run) { return 1; }
+    }
+    if (argc > 3 && std::string_view(argv[3]) == "-v") {
+        verbose = true;
+    }
+
+    std::vector<std::filesystem::path> files_to_run;
+    if (test_file_arg) {
+        files_to_run.push_back(*test_file_arg);
+    } else {
+        files_to_run = get_default_test_files();
+        if (files_to_run.empty()) {
+            std::cerr << "Error: No test files found.\n";
+            return 1;
+        }
+    }
+
+    unsigned total_passed = 0;
+    unsigned total_tests = 0;
+
+    for (const auto& file : files_to_run) {
+        auto [passed, total] = run_tests_in_file(file, indices_to_run, verbose);
+        total_passed += passed;
+        total_tests += total;
+    }
+
+    std::cout << "\nOverall results: " << total_passed << "/" << total_tests << "\n";
+    return (total_passed == total_tests) ? 0 : 1;
 }
