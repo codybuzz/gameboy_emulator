@@ -2,36 +2,6 @@
 #include "registers.h"
 #include <iomanip>
 
-std::string_view Registers::get_reg_name(uint8_t& reg) const {
-    const auto offset = reinterpret_cast<uintptr_t>(&reg) - reinterpret_cast<uintptr_t>(&_data[0]);
-
-    switch (offset) {
-        case 0: return "F";
-        case 1: return "A";
-        case 2: return "C";
-        case 3: return "B";
-        case 4: return "E";
-        case 5: return "D";
-        case 6: return "L";
-        case 7: return "H";
-        default: return "Unknown Register";
-    }
-}
-
-std::string_view Registers::get_reg_pair_name(uint16_t& reg_pair) const {
-    const auto offset = reinterpret_cast<uintptr_t>(&reg_pair) - reinterpret_cast<uintptr_t>(&_data[0]);
-
-    switch (offset) {
-        case 0: return "AF";
-        case 2: return "BC";
-        case 4: return "DE";
-        case 6: return "HL";
-        case 8: return "SP";
-        case 10: return "PC";
-        default: return "Unknown Register";
-    }
-}
-
 std::ostream& operator<<(std::ostream& os, const Registers& regs) {
     std::ios_base::fmtflags original_flags = os.flags();
 
@@ -51,3 +21,7 @@ std::ostream& operator<<(std::ostream& os, const Registers& regs) {
     return os;
 }
 
+
+bool Registers::operator==(const Registers& other) const {
+    return (this->_data == other._data);
+}

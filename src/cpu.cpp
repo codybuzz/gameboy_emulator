@@ -3,11 +3,9 @@
 #include "logger.h"
 #include <iostream>
 
-Cpu::Cpu(Memory& memory) : _memory(memory) {}
-
 void Cpu::tick() {
     // fetch
-    auto instruction = fetch_instruction_byte();
+    uint8_t instruction = fetch_instruction_byte();
 
     // decode/execute
     execute_instruction(instruction);
@@ -19,32 +17,32 @@ std::ostream& operator<<(std::ostream& os, const Cpu& cpu) {
     return os;
 }
 
-void Cpu::add_reg_pairs(uint16_t& dst, uint16_t& src) {
+void Cpu::add_reg_pairs(Reg16& dst, Reg16& src) {
     dst += src;
 
     set_flag_n(false);
     set_flag_h((dst & 0x0FFF) < (src & 0x0FFF));
     set_flag_c(dst < src);
 
-    LOG_DEBUG("CPU", "ADD {},{}", regs.get_reg_pair_name(dst), regs.get_reg_pair_name(src));
+    LOG_DEBUG("CPU", "ADD {},{}", dst.name(), src.name());
     increment_cycle(2);
 }
 
-void Cpu::dec_reg(uint8_t& reg) {
+void Cpu::dec_reg(Reg8& reg) {
     reg--;
 
     set_flag_z(reg == 0);
     set_flag_n(true);
     set_flag_h((reg & 0x0F) == 0x0F);
 
-    LOG_DEBUG("CPU", "DEC {}", regs.get_reg_name(reg));
+    LOG_DEBUG("CPU", "DEC {}", reg.name());
     increment_cycle();
 }
 
-void Cpu::dec_reg_pair(uint16_t& reg_pair) {
+void Cpu::dec_reg_pair(Reg16& reg_pair) {
     reg_pair--;
 
-    LOG_DEBUG("CPU", "DEC {}", regs.get_reg_pair_name(reg_pair));
+    LOG_DEBUG("CPU", "DEC {}", reg_pair.name());
     increment_cycle(2);
 }
 
@@ -74,21 +72,21 @@ bool Cpu::get_flag_z() {
     return static_cast<bool>((1 << IDX_Z_FLAG) & regs.F);
 }
 
-void Cpu::inc_reg(uint8_t& reg) {
+void Cpu::inc_reg(Reg8& reg) {
     reg++;
 
     set_flag_z(reg == 0);
     set_flag_n(false);
     set_flag_h(!(reg & 0x0F));
 
-    LOG_DEBUG("CPU", "INC {}", regs.get_reg_name(reg));
+    LOG_DEBUG("CPU", "INC {}", reg.name());
     increment_cycle();
 }
 
-void Cpu::inc_reg_pair(uint16_t& reg_pair) {
+void Cpu::inc_reg_pair(Reg16& reg_pair) {
     reg_pair++;
 
-    LOG_DEBUG("CPU", "INC {}", regs.get_reg_pair_name(reg_pair));
+    LOG_DEBUG("CPU", "INC {}", reg_pair.name());
     increment_cycle(2);
 }
 
@@ -96,42 +94,42 @@ void Cpu::increment_cycle(uint64_t n_cycles) {
     _cycle += n_cycles;
 }
 
-void Cpu::load_addr_to_reg(uint8_t& reg, uint16_t& addr) {
+void Cpu::load_addr_to_reg(Reg8& reg, uint16_t addr) {
     reg = _memory.read_byte(addr);
 
-    LOG_DEBUG("CPU", "LD {},[0x{:04x}]", regs.get_reg_name(reg), addr);
+    LOG_DEBUG("CPU", "LD {},[0x{:04x}]", reg.name(), addr);
     increment_cycle(2);
 }
 
-void Cpu::load_byte_to_reg(uint8_t& reg) {
+void Cpu::load_byte_to_reg(Reg8& reg) {
     reg = fetch_instruction_byte();
 
-    LOG_DEBUG("CPU", "LD {},0x{:02x}", regs.get_reg_name(reg), reg);
+    LOG_DEBUG("CPU", "LD {},0x{:02x}", reg.name(), reg.value());
     increment_cycle(2);
 }
 
-void Cpu::load_reg_to_addr(uint16_t& addr, uint8_t& reg) {
+void Cpu::load_reg_to_addr(uint16_t addr, Reg8& reg) {
     _memory.write_byte(addr, reg);
 
-    LOG_DEBUG("CPU", "LD [0x{:04x}],{}", addr, regs.get_reg_name(reg));
+    LOG_DEBUG("CPU", "LD [0x{:04x}],{}", addr, reg.name());
     increment_cycle(2);
 }
 
-void Cpu::load_reg_to_reg(uint8_t& dst, uint8_t& src) {
+void Cpu::load_reg_to_reg(Reg8& dst, Reg8& src) {
     dst = src;
 
-    LOG_DEBUG("CPU", "LD {},{}", regs.get_reg_name(dst), regs.get_reg_name(src));
+    LOG_DEBUG("CPU", "LD {},{}", dst.name(), src.name());
     increment_cycle();
 }
 
-void Cpu::load_word_to_reg_pair(uint16_t& reg_pair) {
+void Cpu::load_word_to_reg_pair(Reg16& reg_pair) {
     reg_pair = fetch_instruction_word();
 
-    LOG_DEBUG("CPU", "LD {},0x{:04x}", regs.get_reg_pair_name(reg_pair), reg_pair);
+    LOG_DEBUG("CPU", "LD {},0x{:04x}", reg_pair.name(), reg_pair.value());
     increment_cycle(3);
 }
 
-void Cpu::set_bit(uint8_t& reg, uint8_t idx, bool value) {
+void Cpu::set_bit(Reg8& reg, uint8_t idx, bool value) {
     if (value) {
         reg |= (1U << idx);
     } else {

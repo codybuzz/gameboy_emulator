@@ -13,34 +13,35 @@
 
 class Cpu {
 public:
-    Registers regs;
+    Cpu(Memory& memory) : _memory(memory) {}
 
-    Cpu(Memory& memory);
+    Registers regs;
     void tick();
     friend std::ostream& operator<<(std::ostream& os, const Cpu& cpu);
+    bool operator==(const Cpu& other) const = default;
 
 private:
     Memory _memory;
     uint64_t _cycle; // m-cycles
 
-    void add_reg_pairs(uint16_t& dst, uint16_t& src);
-    void dec_reg(uint8_t& reg);
-    void dec_reg_pair(uint16_t& reg_pair);
+    void add_reg_pairs(Reg16& dst, Reg16& src);
+    void dec_reg(Reg8& reg);
+    void dec_reg_pair(Reg16& reg_pair);
     uint16_t fetch_instruction_word();
     uint8_t fetch_instruction_byte();
     bool get_flag_c();
     bool get_flag_h();
     bool get_flag_n();
     bool get_flag_z();
-    void inc_reg(uint8_t& reg);
-    void inc_reg_pair(uint16_t& reg_pair);
+    void inc_reg(Reg8& reg);
+    void inc_reg_pair(Reg16& reg_pair);
     void increment_cycle(uint64_t n_cycles = 1);
-    void load_addr_to_reg(uint8_t& reg, uint16_t& addr);
-    void load_byte_to_reg(uint8_t& reg);
-    void load_reg_to_addr(uint16_t& addr, uint8_t& reg);
-    void load_reg_to_reg(uint8_t& dst, uint8_t& src);
-    void load_word_to_reg_pair(uint16_t& reg_pair);
-    void set_bit(uint8_t& reg, uint8_t idx, bool value);
+    void load_addr_to_reg(Reg8& reg, uint16_t addr);
+    void load_byte_to_reg(Reg8& reg);
+    void load_reg_to_addr(uint16_t addr, Reg8& reg);
+    void load_reg_to_reg(Reg8& dst, Reg8& src);
+    void load_word_to_reg_pair(Reg16& reg_pair);
+    void set_bit(Reg8& reg, uint8_t idx, bool value);
     void set_flag_c(bool value);
     void set_flag_h(bool value);
     void set_flag_n(bool value);

@@ -7,6 +7,7 @@
 class Memory {
 public:
     Memory() : _memory(0xFFFF, 0) {}
+    bool operator==(const Memory& other) const = default;
 
     uint8_t read_byte(uint16_t addr);
     void write_byte(uint16_t addr, uint8_t data);
