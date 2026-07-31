@@ -8,13 +8,13 @@ add_library(${TARGET}_lib
 
 target_include_directories(${TARGET}_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
-add_executable(${TARGET} gameboy.cpp)
-target_link_libraries(${TARGET} PRIVATE ${TARGET}_lib)
-
 # set a fallback log level
 if(NOT DEFINED LOG_LEVEL)
     set(LOG_LEVEL 0)
 endif()
-target_compile_definitions(${TARGET} PRIVATE LOG_LEVEL=${LOG_LEVEL})
+target_compile_definitions(${TARGET}_lib PUBLIC LOG_LEVEL=${LOG_LEVEL})
+
+add_executable(${TARGET} gameboy.cpp)
+target_link_libraries(${TARGET} PRIVATE ${TARGET}_lib)
 
 install(TARGETS ${TARGET} DESTINATION bin)
