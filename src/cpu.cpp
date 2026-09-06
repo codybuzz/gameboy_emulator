@@ -17,6 +17,10 @@ std::ostream& operator<<(std::ostream& os, const Cpu& cpu) {
     return os;
 }
 
+void add_addr_to_reg(Reg8& reg, uint16_t addr, bool with_carry = false) {
+    // TODO
+}
+
 void Cpu::add_reg_pairs(Reg16& dst, Reg16& src) {
     dst += src;
 
@@ -26,6 +30,34 @@ void Cpu::add_reg_pairs(Reg16& dst, Reg16& src) {
 
     LOG_DEBUG("CPU", "ADD {},{}", dst.name(), src.name());
     increment_cycle(2);
+}
+
+void Cpu::add_regs(Reg8& dst, Reg8& src, bool with_carry) {
+    dst += src + (with_carry ? static_cast<uint8_t>(get_flag_c()) : 0);
+
+    set_flag_z(dst == 0);
+    set_flag_n(false);
+    set_flag_h((dst & 0x0F) < (src & 0x0F));
+    set_flag_c(dst < src);
+
+    LOG_DEBUG("CPU", "ADD {},{}", dst.name(), src.name());
+    increment_cycle(1);
+}
+
+void and_addr_and_reg(Reg8& reg, uint16_t addr) {
+    // TODO
+}
+
+void and_regs(Reg8& dst, Reg8& src) {
+    // TODO
+}
+
+void compare_addr_and_reg(Reg8& reg, uint16_t addr) {
+    // TODO
+}
+
+void compare_regs(Reg8& dst, Reg8& src) {
+    // TODO
 }
 
 void Cpu::dec_reg(Reg8& reg) {
@@ -129,6 +161,14 @@ void Cpu::load_word_to_reg_pair(Reg16& reg_pair) {
     increment_cycle(3);
 }
 
+void or_addr_and_reg(Reg8& reg, uint16_t addr) {
+    // TODO
+}
+
+void or_regs(Reg8& dst, Reg8& src) {
+    // TODO
+}
+
 void Cpu::set_bit(Reg8& reg, uint8_t idx, bool value) {
     if (value) {
         reg |= (1U << idx);
@@ -151,6 +191,22 @@ void Cpu::set_flag_n(bool value) {
 
 void Cpu::set_flag_z(bool value) {
     set_bit(regs.F, IDX_Z_FLAG, value);
+}
+
+void sub_regs(Reg8& dst, Reg8& src, bool with_carry = false) {
+    // TODO
+}
+
+void sub_addr_from_reg(Reg8& reg, uint16_t addr, bool with_carry = false) {
+    // TODO
+}
+
+void xor_addr_and_reg(Reg8& reg, uint16_t addr) {
+    // TODO
+}
+
+void xor_regs(Reg8& dst, Reg8& src) {
+    // TODO
 }
 
 void Cpu::execute_instruction(uint8_t instruction) {
@@ -252,6 +308,70 @@ void Cpu::execute_instruction(uint8_t instruction) {
         case 0x7D: load_reg_to_reg(regs.A, regs.L); break;
         case 0x7E: load_addr_to_reg(regs.A, regs.HL); break;
         case 0x7F: load_reg_to_reg(regs.A, regs.A); break;
+        case 0x80: add_regs(regs.A, regs.B); break;
+        case 0x81: add_regs(regs.A, regs.C); break;
+        case 0x82: add_regs(regs.A, regs.D); break;
+        case 0x83: add_regs(regs.A, regs.E); break;
+        case 0x84: add_regs(regs.A, regs.H); break;
+        case 0x85: add_regs(regs.A, regs.L); break;
+        case 0x86: add_addr_to_reg(regs.A, regs.HL); break;
+        case 0x87: add_regs(regs.A, regs.A); break;
+        case 0x88: add_regs(regs.A, regs.B, true); break;
+        case 0x89: add_regs(regs.A, regs.C, true); break;
+        case 0x8A: add_regs(regs.A, regs.D, true); break;
+        case 0x8B: add_regs(regs.A, regs.E, true); break;
+        case 0x8C: add_regs(regs.A, regs.H, true); break;
+        case 0x8D: add_regs(regs.A, regs.L, true); break;
+        case 0x8E: add_addr_to_reg(regs.A, regs.HL, true); break;
+        case 0x8F: add_regs(regs.A, regs.A, true); break;
+        case 0x90: sub_regs(regs.A, regs.B); break;
+        case 0x91: sub_regs(regs.A, regs.C); break;
+        case 0x92: sub_regs(regs.A, regs.D); break;
+        case 0x93: sub_regs(regs.A, regs.E); break;
+        case 0x94: sub_regs(regs.A, regs.H); break;
+        case 0x95: sub_regs(regs.A, regs.L); break;
+        case 0x96: sub_addr_from_reg(regs.A, regs.HL); break;
+        case 0x97: sub_regs(regs.A, regs.A); break;
+        case 0x98: sub_regs(regs.A, regs.B, true); break;
+        case 0x99: sub_regs(regs.A, regs.C, true); break;
+        case 0x9A: sub_regs(regs.A, regs.D, true); break;
+        case 0x9B: sub_regs(regs.A, regs.E, true); break;
+        case 0x9C: sub_regs(regs.A, regs.H, true); break;
+        case 0x9D: sub_regs(regs.A, regs.L, true); break;
+        case 0x9E: sub_addr_from_reg(regs.A, regs.HL, true); break;
+        case 0x9F: sub_regs(regs.A, regs.A, true); break;
+        case 0xA0: and_regs(regs.A, regs.B); break;
+        case 0xA1: and_regs(regs.A, regs.C); break;
+        case 0xA2: and_regs(regs.A, regs.D); break;
+        case 0xA3: and_regs(regs.A, regs.E); break;
+        case 0xA4: and_regs(regs.A, regs.H); break;
+        case 0xA5: and_regs(regs.A, regs.L); break;
+        case 0xA6: and_addr_and_reg(regs.A, regs.HL); break;
+        case 0xA7: and_regs(regs.A, regs.A); break;
+        case 0xA8: xor_regs(regs.A, regs.B); break;
+        case 0xA9: xor_regs(regs.A, regs.C); break;
+        case 0xAA: xor_regs(regs.A, regs.D); break;
+        case 0xAB: xor_regs(regs.A, regs.E); break;
+        case 0xAC: xor_regs(regs.A, regs.H); break;
+        case 0xAD: xor_regs(regs.A, regs.L); break;
+        case 0xAE: xor_addr_and_reg(regs.A, regs.HL); break;
+        case 0xAF: xor_regs(regs.A, regs.A); break;
+        case 0xB0: or_regs(regs.A, regs.B); break;
+        case 0xB1: or_regs(regs.A, regs.C); break;
+        case 0xB2: or_regs(regs.A, regs.D); break;
+        case 0xB3: or_regs(regs.A, regs.E); break;
+        case 0xB4: or_regs(regs.A, regs.H); break;
+        case 0xB5: or_regs(regs.A, regs.L); break;
+        case 0xB6: or_addr_and_reg(regs.A, regs.HL); break;
+        case 0xB7: or_regs(regs.A, regs.A); break;
+        case 0xB8: compare_regs(regs.A, regs.B); break;
+        case 0xB9: compare_regs(regs.A, regs.C); break;
+        case 0xBA: compare_regs(regs.A, regs.D); break;
+        case 0xBB: compare_regs(regs.A, regs.E); break;
+        case 0xBC: compare_regs(regs.A, regs.H); break;
+        case 0xBD: compare_regs(regs.A, regs.L); break;
+        case 0xBE: compare_addr_and_reg(regs.A, regs.HL); break;
+        case 0xBF: compare_regs(regs.A, regs.A); break;
 
         default:
             LOG_ERROR("CPU", "Unknown Instruction: 0x{:02x}", instruction);

@@ -24,7 +24,13 @@ private:
     Memory _memory;
     uint64_t _cycle; // m-cycles
 
+    void add_addr_to_reg(Reg8& reg, uint16_t addr, bool with_carry = false);
     void add_reg_pairs(Reg16& dst, Reg16& src);
+    void add_regs(Reg8& dst, Reg8& src, bool with_carry = false);
+    void and_addr_and_reg(Reg8& reg, uint16_t addr);
+    void and_regs(Reg8& dst, Reg8& src);
+    void compare_addr_and_reg(Reg8& reg, uint16_t addr);
+    void compare_regs(Reg8& dst, Reg8& src);
     void dec_reg(Reg8& reg);
     void dec_reg_pair(Reg16& reg_pair);
     uint16_t fetch_instruction_word();
@@ -41,11 +47,17 @@ private:
     void load_reg_to_addr(uint16_t addr, Reg8& reg);
     void load_reg_to_reg(Reg8& dst, Reg8& src);
     void load_word_to_reg_pair(Reg16& reg_pair);
+    void or_addr_and_reg(Reg8& reg, uint16_t addr);
+    void or_regs(Reg8& dst, Reg8& src);
     void set_bit(Reg8& reg, uint8_t idx, bool value);
     void set_flag_c(bool value);
     void set_flag_h(bool value);
     void set_flag_n(bool value);
     void set_flag_z(bool value);
+    void sub_regs(Reg8& dst, Reg8& src, bool with_carry = false);
+    void sub_addr_from_reg(Reg8& reg, uint16_t addr, bool with_carry = false);
+    void xor_addr_and_reg(Reg8& reg, uint16_t addr);
+    void xor_regs(Reg8& dst, Reg8& src);
 
     // at the end for readability
     void execute_instruction(uint8_t instruction);
