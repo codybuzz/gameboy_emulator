@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdint>
+#include <iomanip>
 #include <iostream>
 
 class Reg8 {
@@ -83,8 +84,28 @@ private:
 public:
     Registers() = default;
 
-    friend std::ostream& operator<<(std::ostream& os, const Registers& regs);
-    bool operator==(const Registers& other) const;
+    friend std::ostream& operator<<(std::ostream& os, const Registers& regs) {
+        std::ios_base::fmtflags original_flags = os.flags();
+
+        os << std::hex << std::uppercase << std::setfill('0');
+        os << "A:  0x" << std::setw(2) << static_cast<int>(regs.A) << std::endl;
+        os << "F:  0x" << std::setw(2) << static_cast<int>(regs.F) << std::endl;
+        os << "B:  0x" << std::setw(2) << static_cast<int>(regs.B) << std::endl;
+        os << "C:  0x" << std::setw(2) << static_cast<int>(regs.C) << std::endl;
+        os << "D:  0x" << std::setw(2) << static_cast<int>(regs.D) << std::endl;
+        os << "E:  0x" << std::setw(2) << static_cast<int>(regs.E) << std::endl;
+        os << "H:  0x" << std::setw(2) << static_cast<int>(regs.H) << std::endl;
+        os << "L:  0x" << std::setw(2) << static_cast<int>(regs.L) << std::endl;
+        os << "SP: 0x" << std::setw(4) << static_cast<int>(regs.SP) << std::endl;
+        os << "PC: 0x" << std::setw(4) << static_cast<int>(regs.PC) << std::endl;
+
+        os.flags(original_flags);
+        return os;
+    }
+
+    bool operator==(const Registers& other) const {
+        return (this->_data == other._data);
+    }
 
     // byte registers
     Reg8 A{"A", _data[1]};

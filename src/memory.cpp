@@ -1,14 +1,41 @@
-
 #include "memory.h"
 
-uint8_t Memory::read_byte(uint16_t addr) {
+bool GenericMemory::operator==(const GenericMemory& other) const {
+    return (_memory == other._memory);
+}
+
+Byte GenericMemory::read_byte(Addr addr) {
     return _memory[addr];
 }
 
-void Memory::write_byte(uint16_t addr, uint8_t data) {
+void GenericMemory::write_byte(Addr addr, Byte data) {
     _memory[addr] = data;
 }
 
-void Memory::reset() {
+void GenericMemory::reset() {
     std::fill(_memory.begin(), _memory.end(), 0);
+}
+
+std::size_t GenericMemory::size() {
+    return _memory.size();
+}
+
+bool GameboyMemory::operator==(const GameboyMemory& other) const {
+    return (_memory == other._memory);
+}
+
+Byte GameboyMemory::read_byte(Addr addr) {
+    return _memory[addr];
+}
+
+void GameboyMemory::write_byte(Addr addr, Byte data) {
+    _memory[addr] = data;
+}
+
+void GameboyMemory::reset() {
+    std::fill(_memory.begin(), _memory.end(), 0);
+}
+
+std::size_t GameboyMemory::size() {
+    return _memory.size();
 }

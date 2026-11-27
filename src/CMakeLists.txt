@@ -2,8 +2,9 @@ set(TARGET gameboy)
 
 add_library(${TARGET}_lib
     cpu.cpp
+    cpu_instructions.cpp
     memory.cpp
-    registers.cpp
+    registers.hpp
 )
 
 target_include_directories(${TARGET}_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
