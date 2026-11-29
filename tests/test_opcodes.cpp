@@ -40,14 +40,16 @@ bool run_test(const json& test_case, unsigned idx, bool verbose = false) {
 
     bool test_passed = true;
 
-    Memory memory;
+    GenericMemory memory{};
     _init_memory(test_case["initial"], memory);
     Cpu cpu(memory);
     _init_cpu(test_case["initial"], cpu);
 
-    cpu.tick();
+    for ([[maybe_unused]] const auto& cycle : test_case["cycles"]) {
+        cpu.tick();
+    }
 
-    Memory expected_memory;
+    GenericMemory expected_memory{};
     _init_memory(test_case["final"], expected_memory);
     Cpu expected_cpu(expected_memory);
     _init_cpu(test_case["final"], expected_cpu);
@@ -65,6 +67,8 @@ bool run_test(const json& test_case, unsigned idx, bool verbose = false) {
             std::cout << "CPU Mismatch!\nTested:\n" << cpu << "\nExpected:\n" << expected_cpu << std::endl;
         }
     }
+
+    // TODO: check rest of cpu - i.e. interupts...
 
     if (!test_passed && verbose) {
         std::cout << "Test " << idx <<" Failed:\n" << test_case << std::endl << std::endl;
@@ -124,7 +128,8 @@ std::vector<std::filesystem::path> get_default_test_files() {
 // Runs all requested tests in one file; returns {passed, total}.
 std::pair<unsigned, unsigned> run_tests_in_file(const std::filesystem::path& path,
                                                 const std::optional<std::set<unsigned>>& indices_to_run,
-                                                bool verbose =  false) {
+                                                bool print_results = false,
+                                                bool verbose = false) {
     std::ifstream test_file(path);
     if (!test_file.is_open()) {
         std::cerr << "Error: Could not open the file " << path << "\n";
@@ -148,8 +153,10 @@ std::pair<unsigned, unsigned> run_tests_in_file(const std::filesystem::path& pat
         }
     }
 
-    std::cout << "Test " << (passed == total ? "succeeded" : "failed") << " for opcode file " << path << "\n";
-    std::cout << "Results: " << passed << "/" << total << "\n";
+    if (print_results) {
+        std::cout << "Test " << (passed == total ? "succeeded" : "failed") << " for opcode file " << path << "\n";
+        std::cout << "Results: " << passed << "/" << total << "\n";
+    }
     return {passed, total};
 }
 
@@ -170,8 +177,10 @@ int main(int argc, char** argv) {
     }
 
     std::vector<std::filesystem::path> files_to_run;
+    bool print_results = true;
     if (test_file_arg) {
         files_to_run.push_back(*test_file_arg);
+        print_results = true;
     } else {
         files_to_run = get_default_test_files();
         if (files_to_run.empty()) {
@@ -182,13 +191,19 @@ int main(int argc, char** argv) {
 
     unsigned total_passed = 0;
     unsigned total_tests = 0;
+    unsigned files_passed = 0;
+    unsigned total_files = 0;
 
     for (const auto& file : files_to_run) {
-        auto [passed, total] = run_tests_in_file(file, indices_to_run, verbose);
+        auto [passed, total] = run_tests_in_file(file, indices_to_run, print_results, verbose);
+        if (passed == total)
+            files_passed++;
+        total_files++;
         total_passed += passed;
         total_tests += total;
     }
 
+    std::cout << "\nTests Passed: " << files_passed << "/" << total_files << "\n";
     std::cout << "\nOverall results: " << total_passed << "/" << total_tests << "\n";
     return (total_passed == total_tests) ? 0 : 1;
 }

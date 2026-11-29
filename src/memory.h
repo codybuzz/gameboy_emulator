@@ -55,4 +55,21 @@ private:
     std::array<Byte, gameboy_memory_size_bytes> _memory{};
 };
 
+// handle to a byte in memory
+class Mem8 {
+public:
+    Mem8(Memory& mem, Addr addr) : _mem(mem), _addr(addr) {}
+
+    operator uint8_t() const { return _mem.read_byte(_addr); }
+
+    Mem8& operator=(uint8_t v)         { _mem.write_byte(_addr, v); return *this; }
+    Mem8& operator=(const Mem8& other) { return *this = static_cast<uint8_t>(other); }
+
+    Addr addr() const { return _addr; }
+
+private:
+    Memory& _mem;
+    Addr _addr;
+};
+
 #endif // _MEMORY_H
