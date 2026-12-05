@@ -29,6 +29,7 @@ public:
 
     Registers regs;
     void tick();
+    bool is_halted() const { return halted || stopped; }
     friend std::ostream& operator<<(std::ostream& os, const Cpu& cpu);
     bool operator==(const Cpu& other) const;
 
